@@ -1,1 +1,167 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pregações | Segundo Cérebro Católico</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet"><style>body{margin:0;background:radial-gradient(circle at 80% 0,#253b58,transparent 38rem),#08111f;color:#e8eef7;font:15px 'DM Sans',sans-serif}.wrap{max-width:1200px;margin:auto;padding:24px 18px}.card{background:#101d2e;border:1px solid #293d56;border-radius:18px;padding:22px;box-shadow:0 20px 60px #02081755}.field{box-sizing:border-box;width:100%;background:#091525;border:1px solid #30445d;border-radius:11px;padding:12px;color:#eef4fc;outline:0}.field:focus{border-color:#d6ad61;box-shadow:0 0 0 3px #d6ad6122}button,.nav{cursor:pointer;border-radius:10px;padding:11px 15px;font-weight:700}.gold{background:#d6ad61;color:#101722;border:0}.ghost{background:#18283c;border:1px solid #3a516c;color:#e3ebf5}.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.result{min-height:360px;background:#091525;border:1px solid #d6ad61;border-radius:14px;padding:18px;white-space:pre-wrap;line-height:1.75;color:#eaf0f8}.items{max-height:180px;overflow:auto;margin-top:10px}.item{display:flex;align-items:center;gap:9px;padding:9px;border-bottom:1px solid #263950}.item input{accent-color:#d6ad61}@media(max-width:760px){.grid{grid-template-columns:1fr}h1{font-size:28px}}</style></head><body><main class="wrap"><header style="display:flex;justify-content:space-between;gap:15px;align-items:center;border-bottom:1px solid #293d56;padding-bottom:22px;margin-bottom:28px"><div><div style="font-size:12px;letter-spacing:3px;color:#d6ad61;font-weight:bold">✦ LABORATÓRIO CRIATIVO</div><h1 style="font:700 34px 'Playfair Display';margin:8px 0">Preparar para anunciar</h1><p style="color:#91a0b7;margin:0">Conecte seus estudos a uma pregação clara, profunda e viva.</p></div><a class="nav ghost" href="/" style="text-decoration:none">← Biblioteca</a></header><div class="grid"><section class="card"><div style="color:#d6ad61;font-weight:bold">01 · Base de conhecimento</div><h2 style="font:700 24px 'Playfair Display';margin:8px 0">Escolha seus estudos</h2><p style="color:#91a0b7">Pesquise e selecione as notas que deseja levar para a preparação.</p><div style="display:flex;gap:8px"><input id="campoBusca" class="field" placeholder="Pesquisar estudos..."><button class="ghost" onclick="pesquisarEstudos()">Buscar</button></div><div id="resultadoBusca" class="items"><small style="color:#91a0b7">Busque termos para encontrar suas notas.</small></div><h3 style="margin-top:24px">Roteiro manual</h3><textarea id="esbocoManual" class="field" rows="7" placeholder="Vincule estudos ou escreva suas ideias aqui..."></textarea><button class="ghost" style="margin-top:10px" onclick="copiarTexto('esbocoManual')">Copiar roteiro</button></section><section class="card"><div style="color:#d6ad61;font-weight:bold">02 · Assistente de IA</div><h2 style="font:700 24px 'Playfair Display';margin:8px 0">Monte sua pregação</h2><label>Tema principal</label><input id="iaTema" class="field" style="margin:8px 0 16px" placeholder="Ex.: A esperança cristã na tribulação"><label>Público-alvo / contexto</label><select id="iaPublico" class="field" style="margin:8px 0 16px"><option>Jovens / Crisma</option><option>Catequese de Adultos</option><option>Grupo de Oração</option><option>Comunidade em Missa</option></select><label>Estudos de apoio</label><div id="checkEstudos" class="items" style="border:1px solid #30445d;border-radius:10px;margin-bottom:18px">Carregando estudos...</div><button class="gold" style="width:100%" onclick="gerarComIA()">✦ Gerar com IA</button><div style="display:flex;justify-content:space-between;align-items:center;margin-top:25px"><h3>Resultado gerado</h3><button class="ghost" onclick="copiarTexto('resultadoIA')">Copiar</button></div><div id="resultadoIA" class="result">Sua estrutura aparecerá aqui. Você poderá revisar, copiar e gerar novamente.</div></section></div></main><script>let estudosGlobais=[];async function carregarEstudos(){let r=await fetch('/api/estudos'),d=await r.json();estudosGlobais=d.estudos||[];checkEstudos.innerHTML=estudosGlobais.length?estudosGlobais.map((e,i)=>`<label class="item"><input type="checkbox" id="c${i}" value="${(e.titulo+': '+(e.resumo||'')).replace(/"/g,'&quot;')}"><span>${e.titulo}<small style="display:block;color:#91a0b7">${e.categoria||''}</small></span></label>`).join(''):'<small style="color:#91a0b7;padding:10px;display:block">Nenhum estudo cadastrado.</small>'}function pesquisarEstudos(){let q=campoBusca.value.toLowerCase().trim();resultadoBusca.innerHTML='';if(!q){resultadoBusca.innerHTML='<small style="color:#91a0b7">Digite um termo para pesquisar.</small>';return}let a=estudosGlobais.filter(e=>(e.titulo+' '+(e.resumo||'')+' '+(e.conteudo||'')).toLowerCase().includes(q));resultadoBusca.innerHTML=a.length?a.map(e=>`<div class="item"><span style="flex:1"><b>${e.titulo}</b><small style="display:block;color:#91a0b7">${e.categoria||''}</small></span><button class="ghost" onclick="vincular('${e.titulo.replace(/'/g,"\\'")}')">＋ Vincular</button></div>`).join(''):'<small style="color:#91a0b7">Nenhum estudo encontrado.</small>'}function vincular(t){esbocoManual.value+=`\n📌 PONTO: [[${t}]]\n- \n`}async function gerarComIA(){let tema=iaTema.value;if(!tema){alert('Digite o tema da pregação.');return}let notas=[...document.querySelectorAll('#checkEstudos input:checked')].map(x=>x.value);resultadoIA.innerText='⏳ Preparando sua pregação com IA...';try{let r=await fetch('/api/gerar-pregacao',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tema,publico:iaPublico.value,notas})}),d=await r.json();resultadoIA.innerText=r.ok?d.roteiro:'Erro: '+(d.erro||'não foi possível gerar')}catch(e){resultadoIA.innerText='Erro de conexão com o servidor.'}}function copiarTexto(id){let e=document.getElementById(id),t=e.value||e.innerText;navigator.clipboard.writeText(t);alert('Copiado com sucesso!')}carregarEstudos()</script></body></html>
+<!doctype html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Pregações | Segundo Cérebro Católico</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Playfair+Display:wght@600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            background: radial-gradient(circle at 80% 0, #253b58, transparent 38rem), #08111f;
+            color: #e8eef7;
+            font: 15px 'DM Sans', sans-serif
+        }
+
+        .wrap {
+            max-width: 1200px;
+            margin: auto;
+            padding: 24px 18px
+        }
+
+        .card {
+            background: #101d2e;
+            border: 1px solid #293d56;
+            border-radius: 18px;
+            padding: 22px;
+            box-shadow: 0 20px 60px #02081755
+        }
+
+        .field {
+            box-sizing: border-box;
+            width: 100%;
+            background: #091525;
+            border: 1px solid #30445d;
+            border-radius: 11px;
+            padding: 12px;
+            color: #eef4fc;
+            outline: 0
+        }
+
+        .field:focus {
+            border-color: #d6ad61;
+            box-shadow: 0 0 0 3px #d6ad6122
+        }
+
+        button,
+        .nav {
+            cursor: pointer;
+            border-radius: 10px;
+            padding: 11px 15px;
+            font-weight: 700
+        }
+
+        .gold {
+            background: #d6ad61;
+            color: #101722;
+            border: 0
+        }
+
+        .ghost {
+            background: #18283c;
+            border: 1px solid #3a516c;
+            color: #e3ebf5
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px
+        }
+
+        .result {
+            min-height: 360px;
+            background: #091525;
+            border: 1px solid #d6ad61;
+            border-radius: 14px;
+            padding: 18px;
+            white-space: pre-wrap;
+            line-height: 1.75;
+            color: #eaf0f8
+        }
+
+        .items {
+            max-height: 180px;
+            overflow: auto;
+            margin-top: 10px
+        }
+
+        .item {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            padding: 9px;
+            border-bottom: 1px solid #263950
+        }
+
+        .item input {
+            accent-color: #d6ad61
+        }
+
+        @media(max-width:760px) {
+            .grid {
+                grid-template-columns: 1fr
+            }
+
+            h1 {
+                font-size: 28px
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main class="wrap">
+        <header
+            style="display:flex;justify-content:space-between;gap:15px;align-items:center;border-bottom:1px solid #293d56;padding-bottom:22px;margin-bottom:28px">
+            <div>
+                <div style="font-size:12px;letter-spacing:3px;color:#d6ad61;font-weight:bold">✦ LABORATÓRIO CRIATIVO
+                </div>
+                <h1 style="font:700 34px 'Playfair Display';margin:8px 0">Preparar para anunciar</h1>
+                <p style="color:#91a0b7;margin:0">Conecte seus estudos a uma pregação clara, profunda e viva.</p>
+            </div><a class="nav ghost" href="/" style="text-decoration:none">← Biblioteca</a>
+        </header>
+        <div class="grid">
+            <section class="card">
+                <div style="color:#d6ad61;font-weight:bold">01 · Base de conhecimento</div>
+                <h2 style="font:700 24px 'Playfair Display';margin:8px 0">Escolha seus estudos</h2>
+                <p style="color:#91a0b7">Pesquise e selecione as notas que deseja levar para a preparação.</p>
+                <div style="display:flex;gap:8px"><input id="campoBusca" class="field"
+                        placeholder="Pesquisar estudos..."><button class="ghost"
+                        onclick="pesquisarEstudos()">Buscar</button></div>
+                <div id="resultadoBusca" class="items"><small style="color:#91a0b7">Busque termos para encontrar suas
+                        notas.</small></div>
+                <h3 style="margin-top:24px">Roteiro manual</h3><textarea id="esbocoManual" class="field" rows="7"
+                    placeholder="Vincule estudos ou escreva suas ideias aqui..."></textarea><button class="ghost"
+                    style="margin-top:10px" onclick="copiarTexto('esbocoManual')">Copiar roteiro</button>
+            </section>
+            <section class="card">
+                <div style="color:#d6ad61;font-weight:bold">02 · Assistente de IA</div>
+                <h2 style="font:700 24px 'Playfair Display';margin:8px 0">Monte sua pregação</h2><label>Tema
+                    principal</label><input id="iaTema" class="field" style="margin:8px 0 16px"
+                    placeholder="Ex.: A esperança cristã na tribulação"><label>Público-alvo / contexto</label><select
+                    id="iaPublico" class="field" style="margin:8px 0 16px">
+                    <option>Jovens / Crisma</option>
+                    <option>Catequese de Adultos</option>
+                    <option>Grupo de Oração</option>
+                    <option>Comunidade em Missa</option>
+                </select><label>Estudos de apoio</label>
+                <div id="checkEstudos" class="items"
+                    style="border:1px solid #30445d;border-radius:10px;margin-bottom:18px">Carregando estudos...</div>
+                <button class="gold" style="width:100%" onclick="gerarComIA()">✦ Gerar com IA</button>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-top:25px">
+                    <h3>Resultado gerado</h3><button class="ghost" onclick="copiarTexto('resultadoIA')">Copiar</button>
+                </div>
+                <div id="resultadoIA" class="result">Sua estrutura aparecerá aqui. Você poderá revisar, copiar e gerar
+                    novamente.</div>
+            </section>
+        </div>
+    </main>
+    <script>let estudosGlobais = []; async function carregarEstudos() { let r = await fetch('/api/estudos'), d = await r.json(); estudosGlobais = d.estudos || []; checkEstudos.innerHTML = estudosGlobais.length ? estudosGlobais.map((e, i) => `<label class="item"><input type="checkbox" id="c${i}" value="${(e.titulo + ': ' + (e.resumo || '')).replace(/"/g, '&quot;')}"><span>${e.titulo}<small style="display:block;color:#91a0b7">${e.categoria || ''}</small></span></label>`).join('') : '<small style="color:#91a0b7;padding:10px;display:block">Nenhum estudo cadastrado.</small>' } function pesquisarEstudos() { let q = campoBusca.value.toLowerCase().trim(); resultadoBusca.innerHTML = ''; if (!q) { resultadoBusca.innerHTML = '<small style="color:#91a0b7">Digite um termo para pesquisar.</small>'; return } let a = estudosGlobais.filter(e => (e.titulo + ' ' + (e.resumo || '') + ' ' + (e.conteudo || '')).toLowerCase().includes(q)); resultadoBusca.innerHTML = a.length ? a.map(e => `<div class="item"><span style="flex:1"><b>${e.titulo}</b><small style="display:block;color:#91a0b7">${e.categoria || ''}</small></span><button class="ghost" onclick="vincular('${e.titulo.replace(/'/g, "\\'")}')">＋ Vincular</button></div>`).join('') : '<small style="color:#91a0b7">Nenhum estudo encontrado.</small>' } function vincular(t) { esbocoManual.value += `\n📌 PONTO: [[${t}]]\n- \n` } async function gerarComIA() { let tema = iaTema.value; if (!tema) { alert('Digite o tema da pregação.'); return } let notas = [...document.querySelectorAll('#checkEstudos input:checked')].map(x => x.value); resultadoIA.innerText = '⏳ Preparando sua pregação com IA...'; try { let r = await fetch('/api/gerar-pregacao', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tema, publico: iaPublico.value, notas }) }), d = await r.json(); resultadoIA.innerText = r.ok ? d.roteiro : 'Erro: ' + (d.erro || 'não foi possível gerar') } catch (e) { resultadoIA.innerText = 'Erro de conexão com o servidor.' } } function copiarTexto(id) { let e = document.getElementById(id), t = e.value || e.innerText; navigator.clipboard.writeText(t); alert('Copiado com sucesso!') } carregarEstudos()</script>
+</body>
+
+</html>
