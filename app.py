@@ -15,12 +15,10 @@ CORS(app)
 
 # Configuração da API NVIDIA / OpenAI
 NVIDIA_API_KEY = os.getenv("NVIDIA_API_KEY")
-ai_client = (
-    OpenAI(
-        base_url="https://integrate.api.nvidia.com/v1", api_key=NVIDIA_API_KEY
-    )
-    if NVIDIA_API_KEY
-    else None
+ai_client = OpenAI(
+    base_url="https://api.groq.com/openai/v1",
+    api_key=os.getenv("GROQ_API_KEY"),
+    timeout=120.0
 )
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -281,7 +279,7 @@ Estruture a resposta no seguinte formato Markdown:
 
     try:
         completion = ai_client.chat.completions.create(
-            model=os.getenv("NVIDIA_MODEL", "meta/llama-3.1-405b-instruct"),
+            model=os.getenv("GROQ_MODEL", "openai/gpt-oss-20b"),
             messages=[{"role": "user", "content": prompt}],
             temperature=1,
             top_p=0.95,
