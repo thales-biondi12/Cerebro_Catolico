@@ -1,1 +1,173 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Estudos | Segundo Cérebro Católico</title><script src="https://cdn.tailwindcss.com"></script><style>body{background:radial-gradient(circle at 10% 0,#19304d,transparent 35rem),#08111f;color:#e8eef7}.card{background:#101d2e;border:1px solid #263950;box-shadow:0 18px 50px #02081755}.field{width:100%;background:#091525;border:1px solid #2d4059;border-radius:11px;padding:.75rem;color:#edf3fb;outline:0}.field:focus{border-color:#d6ad61;box-shadow:0 0 0 3px #d6ad6122}.gold{background:#d6ad61;color:#101722;font-weight:800;border-radius:10px;padding:.7rem 1rem}.ghost{background:#18283c;border:1px solid #38506b;border-radius:10px;padding:.55rem .8rem;color:#e2eaf5}.modal{background:#020817dd;backdrop-filter:blur(8px)}</style></head><body class="min-h-screen"><main class="mx-auto max-w-7xl px-4 py-6 sm:px-6"><header class="mb-8 flex flex-col gap-4 border-b border-slate-700/60 pb-6 sm:flex-row sm:items-center sm:justify-between"><div><p class="text-xs font-bold uppercase tracking-[.25em] text-[#d6ad61]">✝ Biblioteca pessoal</p><h1 class="mt-2 text-3xl font-black">Segundo Cérebro Católico</h1><p class="text-sm text-slate-400">Organize, aprofunde e transforme seus estudos em missão.</p></div><nav class="flex gap-2"><a href="/" class="rounded-lg bg-[#d6ad61]/10 px-4 py-2 text-sm font-bold text-[#d6ad61]">Estudos</a><a href="/pregacao" class="ghost text-sm">Laboratório de pregação →</a></nav></header><section class="mb-7 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"><div><p class="font-semibold text-[#d6ad61]">Sua biblioteca</p><h2 class="text-3xl font-black">Conhecimento que permanece.</h2></div><button onclick="abrirCadastro()" class="gold">＋ Novo estudo</button></section><section class="mb-7 grid gap-3 sm:grid-cols-[1fr_220px]"><input id="busca" oninput="filtrar()" class="field" placeholder="⌕  Pesquisar estudos..."><select id="categoria" onchange="filtrar()" class="field"><option value="">Todas as categorias</option><option>Conceitos</option><option>Teologia</option><option>Sagradas Escrituras</option><option>Espiritualidade</option><option>Catequese</option></select></section><section id="lista" class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{% for nota in notas %}<article class="estudo card flex min-h-[225px] flex-col rounded-2xl p-5" data-text="{{ (nota.titulo ~ ' ' ~ nota.resumo ~ ' ' ~ nota.tags)|lower }}" data-cat="{{ nota.categoria }}"><span class="mb-5 w-fit rounded-full border border-[#d6ad61]/30 bg-[#d6ad61]/10 px-3 py-1 text-xs font-bold text-[#d6ad61]">{{ nota.categoria }}</span><h3 class="text-xl font-bold">{{ nota.titulo }}</h3><p class="mt-2 line-clamp-3 flex-1 text-sm leading-6 text-slate-400">{{ nota.resumo or 'Sem resumo disponível.' }}</p><div class="mt-5 flex gap-2 border-t border-slate-700/60 pt-4"><button class="ghost text-sm" onclick="ver('{{ nota._id|string }}')">Ver estudo</button><button class="ghost text-sm" onclick="editar('{{ nota._id|string }}')">Editar</button></div></article>{% else %}<div class="card col-span-full rounded-2xl p-10 text-center text-slate-400">Nenhum estudo cadastrado ainda. Comece adicionando sua primeira nota.</div>{% endfor %}</section></main><div id="cadastro" class="modal fixed inset-0 z-50 hidden items-center justify-center p-4"><div class="card max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-2xl p-6"><div class="mb-5 flex justify-between"><h2 class="text-2xl font-bold text-[#d6ad61]">Novo estudo</h2><button onclick="fechar('cadastro')" class="text-2xl text-slate-400">×</button></div><form action="/api/estudos" method="POST" enctype="multipart/form-data" class="grid gap-4"><div class="grid gap-4 sm:grid-cols-2"><input class="field" name="titulo" required placeholder="Título"><select class="field" name="categoria"><option>Conceitos</option><option>Teologia</option><option>Sagradas Escrituras</option><option>Espiritualidade</option><option>Catequese</option></select></div><textarea class="field" name="resumo" rows="2" placeholder="Resumo / O que é?"></textarea><textarea class="field" name="conteudo" rows="7" placeholder="Conteúdo completo"></textarea><div class="grid gap-4 sm:grid-cols-2"><input class="field" name="tags" placeholder="Tags separadas por vírgula"><input class="field" name="referencias" placeholder="Referências separadas por vírgula"></div><input class="field" type="file" name="arquivos" multiple><button class="gold">Salvar nota de estudo</button></form></div></div><div id="visao" class="modal fixed inset-0 z-50 hidden items-center justify-center p-4"><div class="card max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-2xl p-6"><div class="flex justify-between border-b border-slate-700 pb-4"><div><p id="vcat" class="text-sm text-[#d6ad61]"></p><h2 id="vtitulo" class="text-3xl font-black"></h2></div><button onclick="fechar('visao')" class="text-2xl text-slate-400">×</button></div><div class="mt-6 grid gap-6 md:grid-cols-[1fr_240px]"><div><p class="mb-2 text-xs uppercase text-slate-500">Conteúdo</p><div id="vconteudo" class="whitespace-pre-wrap leading-7"></div></div><aside class="rounded-xl bg-slate-950/40 p-4"><p class="text-xs uppercase text-slate-500">Resumo</p><p id="vresumo" class="mt-1 text-sm text-slate-300"></p><p class="mt-5 text-xs uppercase text-slate-500">Tags</p><div id="vtags" class="mt-2 flex flex-wrap gap-2"></div><p class="mt-5 text-xs uppercase text-slate-500">Referências</p><p id="vref" class="mt-1 whitespace-pre-wrap text-sm text-slate-300"></p></aside></div></div></div><div id="edicao" class="modal fixed inset-0 z-50 hidden items-center justify-center p-4"><div class="card max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-2xl p-6"><div class="mb-5 flex justify-between"><h2 class="text-2xl font-bold text-[#d6ad61]">Editar estudo</h2><button onclick="fechar('edicao')" class="text-2xl text-slate-400">×</button></div><form id="formEdit" method="POST" class="grid gap-4"><input class="field" id="etitulo" name="titulo" required><select class="field" id="ecat" name="categoria"><option>Conceitos</option><option>Teologia</option><option>Sagradas Escrituras</option><option>Espiritualidade</option><option>Catequese</option></select><textarea class="field" id="eresumo" name="resumo" rows="2"></textarea><textarea class="field" id="econteudo" name="conteudo" rows="7"></textarea><div class="grid gap-4 sm:grid-cols-2"><input class="field" id="etags" name="tags"><input class="field" id="eref" name="referencias"></div><button class="gold">Salvar alterações</button></form></div></div><script>let atual=null;function abrirCadastro(){document.getElementById('cadastro').classList.replace('hidden','flex')}function fechar(id){document.getElementById(id).classList.replace('flex','hidden')}function filtrar(){let q=busca.value.toLowerCase(),c=categoria.value;document.querySelectorAll('.estudo').forEach(x=>x.style.display=(!q||x.dataset.text.includes(q))&&(!c||x.dataset.cat===c)?'flex':'none')}async function ver(id){let r=await fetch('/api/estudos/'+id);if(!r.ok)return;let d=await r.json();atual=id;vtitulo.innerText=d.titulo||'';vcat.innerText=d.categoria||'';vresumo.innerText=d.resumo||'Sem resumo.';vconteudo.innerText=d.conteudo||'Sem conteúdo.';vref.innerText=d.referencias||'Nenhuma referência.';vtags.innerHTML='';(d.tags||'').split(',').map(x=>x.trim()).filter(Boolean).forEach(x=>vtags.innerHTML+='<span class="rounded-full bg-[#d6ad61]/10 px-2 py-1 text-xs text-[#d6ad61]">'+x+'</span>');document.getElementById('visao').classList.replace('hidden','flex')}async function editar(id){let r=await fetch('/api/estudos/'+id);if(!r.ok)return;let d=await r.json();etitulo.value=d.titulo||'';ecat.value=d.categoria||'Conceitos';eresumo.value=d.resumo||'';econteudo.value=d.conteudo||'';etags.value=d.tags||'';eref.value=d.referencias||'';formEdit.action='/api/estudos/'+id+'/editar';document.getElementById('edicao').classList.replace('hidden','flex')}</script></body></html>
+<!doctype html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Estudos | Segundo Cérebro Católico</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background: radial-gradient(circle at 10% 0, #19304d, transparent 35rem), #08111f;
+            color: #e8eef7
+        }
+
+        .card {
+            background: #101d2e;
+            border: 1px solid #263950;
+            box-shadow: 0 18px 50px #02081755
+        }
+
+        .field {
+            width: 100%;
+            background: #091525;
+            border: 1px solid #2d4059;
+            border-radius: 11px;
+            padding: .75rem;
+            color: #edf3fb;
+            outline: 0
+        }
+
+        .field:focus {
+            border-color: #d6ad61;
+            box-shadow: 0 0 0 3px #d6ad6122
+        }
+
+        .gold {
+            background: #d6ad61;
+            color: #101722;
+            font-weight: 800;
+            border-radius: 10px;
+            padding: .7rem 1rem
+        }
+
+        .ghost {
+            background: #18283c;
+            border: 1px solid #38506b;
+            border-radius: 10px;
+            padding: .55rem .8rem;
+            color: #e2eaf5
+        }
+
+        .modal {
+            background: #020817dd;
+            backdrop-filter: blur(8px)
+        }
+    </style>
+</head>
+
+<body class="min-h-screen">
+    <main class="mx-auto max-w-7xl px-4 py-6 sm:px-6">
+        <header
+            class="mb-8 flex flex-col gap-4 border-b border-slate-700/60 pb-6 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+                <p class="text-xs font-bold uppercase tracking-[.25em] text-[#d6ad61]">✝ Biblioteca pessoal</p>
+                <h1 class="mt-2 text-3xl font-black">Segundo Cérebro Católico</h1>
+                <p class="text-sm text-slate-400">Organize, aprofunde e transforme seus estudos em missão.</p>
+            </div>
+            <nav class="flex gap-2"><a href="/"
+                    class="rounded-lg bg-[#d6ad61]/10 px-4 py-2 text-sm font-bold text-[#d6ad61]">Estudos</a><a
+                    href="/pregacao" class="ghost text-sm">Laboratório de pregação →</a></nav>
+        </header>
+        <section class="mb-7 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+                <p class="font-semibold text-[#d6ad61]">Sua biblioteca</p>
+                <h2 class="text-3xl font-black">Conhecimento que permanece.</h2>
+            </div><button onclick="abrirCadastro()" class="gold">＋ Novo estudo</button>
+        </section>
+        <section class="mb-7 grid gap-3 sm:grid-cols-[1fr_220px]"><input id="busca" oninput="filtrar()" class="field"
+                placeholder="⌕  Pesquisar estudos..."><select id="categoria" onchange="filtrar()" class="field">
+                <option value="">Todas as categorias</option>
+                <option>Conceitos</option>
+                <option>Teologia</option>
+                <option>Sagradas Escrituras</option>
+                <option>Espiritualidade</option>
+                <option>Catequese</option>
+            </select></section>
+        <section id="lista" class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{% for nota in notas %}<article
+                class="estudo card flex min-h-[225px] flex-col rounded-2xl p-5"
+                data-text="{{ (nota.titulo ~ ' ' ~ nota.resumo ~ ' ' ~ nota.tags)|lower }}"
+                data-cat="{{ nota.categoria }}"><span
+                    class="mb-5 w-fit rounded-full border border-[#d6ad61]/30 bg-[#d6ad61]/10 px-3 py-1 text-xs font-bold text-[#d6ad61]">{{
+                    nota.categoria }}</span>
+                <h3 class="text-xl font-bold">{{ nota.titulo }}</h3>
+                <p class="mt-2 line-clamp-3 flex-1 text-sm leading-6 text-slate-400">{{ nota.resumo or 'Sem resumo
+                    disponível.' }}</p>
+                <div class="mt-5 flex gap-2 border-t border-slate-700/60 pt-4"><button class="ghost text-sm"
+                        onclick="ver('{{ nota._id|string }}')">Ver estudo</button><button class="ghost text-sm"
+                        onclick="editar('{{ nota._id|string }}')">Editar</button></div>
+            </article>{% else %}<div class="card col-span-full rounded-2xl p-10 text-center text-slate-400">Nenhum
+                estudo cadastrado ainda. Comece adicionando sua primeira nota.</div>{% endfor %}</section>
+    </main>
+    <div id="cadastro" class="modal fixed inset-0 z-50 hidden items-center justify-center p-4">
+        <div class="card max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-2xl p-6">
+            <div class="mb-5 flex justify-between">
+                <h2 class="text-2xl font-bold text-[#d6ad61]">Novo estudo</h2><button onclick="fechar('cadastro')"
+                    class="text-2xl text-slate-400">×</button>
+            </div>
+            <form action="/api/estudos" method="POST" enctype="multipart/form-data" class="grid gap-4">
+                <div class="grid gap-4 sm:grid-cols-2"><input class="field" name="titulo" required
+                        placeholder="Título"><select class="field" name="categoria">
+                        <option>Conceitos</option>
+                        <option>Teologia</option>
+                        <option>Sagradas Escrituras</option>
+                        <option>Espiritualidade</option>
+                        <option>Catequese</option>
+                    </select></div><textarea class="field" name="resumo" rows="2"
+                    placeholder="Resumo / O que é?"></textarea><textarea class="field" name="conteudo" rows="7"
+                    placeholder="Conteúdo completo"></textarea>
+                <div class="grid gap-4 sm:grid-cols-2"><input class="field" name="tags"
+                        placeholder="Tags separadas por vírgula"><input class="field" name="referencias"
+                        placeholder="Referências separadas por vírgula"></div><input class="field" type="file"
+                    name="arquivos" multiple><button class="gold">Salvar nota de estudo</button>
+            </form>
+        </div>
+    </div>
+    <div id="visao" class="modal fixed inset-0 z-50 hidden items-center justify-center p-4">
+        <div class="card max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-2xl p-6">
+            <div class="flex justify-between border-b border-slate-700 pb-4">
+                <div>
+                    <p id="vcat" class="text-sm text-[#d6ad61]"></p>
+                    <h2 id="vtitulo" class="text-3xl font-black"></h2>
+                </div><button onclick="fechar('visao')" class="text-2xl text-slate-400">×</button>
+            </div>
+            <div class="mt-6 grid gap-6 md:grid-cols-[1fr_240px]">
+                <div>
+                    <p class="mb-2 text-xs uppercase text-slate-500">Conteúdo</p>
+                    <div id="vconteudo" class="whitespace-pre-wrap leading-7"></div>
+                </div>
+                <aside class="rounded-xl bg-slate-950/40 p-4">
+                    <p class="text-xs uppercase text-slate-500">Resumo</p>
+                    <p id="vresumo" class="mt-1 text-sm text-slate-300"></p>
+                    <p class="mt-5 text-xs uppercase text-slate-500">Tags</p>
+                    <div id="vtags" class="mt-2 flex flex-wrap gap-2"></div>
+                    <p class="mt-5 text-xs uppercase text-slate-500">Referências</p>
+                    <p id="vref" class="mt-1 whitespace-pre-wrap text-sm text-slate-300"></p>
+                </aside>
+            </div>
+        </div>
+    </div>
+    <div id="edicao" class="modal fixed inset-0 z-50 hidden items-center justify-center p-4">
+        <div class="card max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-2xl p-6">
+            <div class="mb-5 flex justify-between">
+                <h2 class="text-2xl font-bold text-[#d6ad61]">Editar estudo</h2><button onclick="fechar('edicao')"
+                    class="text-2xl text-slate-400">×</button>
+            </div>
+            <form id="formEdit" method="POST" class="grid gap-4"><input class="field" id="etitulo" name="titulo"
+                    required><select class="field" id="ecat" name="categoria">
+                    <option>Conceitos</option>
+                    <option>Teologia</option>
+                    <option>Sagradas Escrituras</option>
+                    <option>Espiritualidade</option>
+                    <option>Catequese</option>
+                </select><textarea class="field" id="eresumo" name="resumo" rows="2"></textarea><textarea class="field"
+                    id="econteudo" name="conteudo" rows="7"></textarea>
+                <div class="grid gap-4 sm:grid-cols-2"><input class="field" id="etags" name="tags"><input class="field"
+                        id="eref" name="referencias"></div><button class="gold">Salvar alterações</button>
+            </form>
+        </div>
+    </div>
+    <script>let atual = null; function abrirCadastro() { document.getElementById('cadastro').classList.replace('hidden', 'flex') } function fechar(id) { document.getElementById(id).classList.replace('flex', 'hidden') } function filtrar() { let q = busca.value.toLowerCase(), c = categoria.value; document.querySelectorAll('.estudo').forEach(x => x.style.display = (!q || x.dataset.text.includes(q)) && (!c || x.dataset.cat === c) ? 'flex' : 'none') } async function ver(id) { let r = await fetch('/api/estudos/' + id); if (!r.ok) return; let d = await r.json(); atual = id; vtitulo.innerText = d.titulo || ''; vcat.innerText = d.categoria || ''; vresumo.innerText = d.resumo || 'Sem resumo.'; vconteudo.innerText = d.conteudo || 'Sem conteúdo.'; vref.innerText = d.referencias || 'Nenhuma referência.'; vtags.innerHTML = ''; (d.tags || '').split(',').map(x => x.trim()).filter(Boolean).forEach(x => vtags.innerHTML += '<span class="rounded-full bg-[#d6ad61]/10 px-2 py-1 text-xs text-[#d6ad61]">' + x + '</span>'); document.getElementById('visao').classList.replace('hidden', 'flex') } async function editar(id) { let r = await fetch('/api/estudos/' + id); if (!r.ok) return; let d = await r.json(); etitulo.value = d.titulo || ''; ecat.value = d.categoria || 'Conceitos'; eresumo.value = d.resumo || ''; econteudo.value = d.conteudo || ''; etags.value = d.tags || ''; eref.value = d.referencias || ''; formEdit.action = '/api/estudos/' + id + '/editar'; document.getElementById('edicao').classList.replace('hidden', 'flex') }</script>
+</body>
+
+</html>
