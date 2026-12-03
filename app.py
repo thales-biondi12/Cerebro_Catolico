@@ -7,6 +7,7 @@ from bson.objectid import ObjectId
 from openai import OpenAI
 from werkzeug.utils import secure_filename
 from banco import db, conectar_banco
+from knowledge import retrieve_context, official_sources
 
 load_dotenv()
 
@@ -150,6 +151,7 @@ def cadastrar_estudo():
             "relacionados": relacionados,
             "tags": tags,
             "arquivos": arquivos_salvos,
+            "consulta_ia": request.form.get("consulta_ia") == "on",
             "template_usado": template_usado,
             "origem": "Web",
             "data_criacao": datetime.utcnow()
@@ -175,6 +177,16 @@ def listar_estudos():
         return jsonify({"estudos": estudos}), 200
     except Exception as e:
         return jsonify({"erro": str(e)}), 500
+
+@app.route("/api/estudos/<estudo_id>/consulta", methods=["POST"])
+def alternar_consulta(estudo_id):
+    if not ObjectId.is_valid(estudo_id):
+        return jsonify({"erro": "ID inválido"}), 400
+    valor = bool((request.get_json() or {}).get("consulta_ia", False))
+    result = colecao.update_one({"_id": ObjectId(estudo_id)}, {"$set": {"consulta_ia": valor}})
+    if not result.matched_count:
+        return jsonify({"erro": "Estudo não encontrado"}), 404
+    return jsonify({"consulta_ia": valor})
 
 
 @app.route("/api/estudos/<estudo_id>", methods=["GET"])
@@ -255,7 +267,11 @@ def gerar_pregacao_ia():
     dados = request.get_json() or {}
     tema = dados.get("tema", "").strip()
     publico = dados.get("publico", "Geral")
-    notas_base = dados.get("notas", [])
+    estudo_ids = dados.get("estudo_ids", [])
+    contexto, fontes_internas, avisos = retrieve_context(colecao, tema, estudo_ids)
+    fontes_oficiais, avisos_oficiais = official_sources(tema)
+    avisos.extend(avisos_oficiais)
+    contexto_oficial = "\n\n".join(f"[FONTE OFICIAL | {f['nome']} | {f['url']}]\n{f['trecho']}" for f in fontes_oficiais)
 
     if not tema:
         return jsonify({"erro": "Informe o tema da pregação."}), 400
@@ -267,7 +283,13 @@ Gere uma estrutura clara e profunda para uma Pregação / Catequese baseada nas 
 - Tema Principal: {tema}
 - Público-Alvo: {publico}
 - Estudos/Notas Teológicas de Apoio:
-{chr(10).join(['- ' + str(n) for n in notas_base])}
+{contexto or 'Nenhum estudo ou trecho interno relevante foi encontrado.'}
+
+Fontes oficiais recuperadas:
+{contexto_oficial or 'Não foi possível acessar as fontes oficiais nesta solicitação.'}
+
+Avisos de recuperação:
+{chr(10).join(avisos) or 'Nenhum.'}
 
 Estruture a resposta no seguinte formato Markdown:
 1. 🎯 Ofertório / Objetivo Central (O que a assembleia deve guardar no coração)
@@ -287,7 +309,7 @@ Estruture a resposta no seguinte formato Markdown:
             stream=False,
         )
         roteiro = completion.choices[0].message.content
-        return jsonify({"roteiro": roteiro}), 200
+        return jsonify({"roteiro": roteiro, "fontes": {"internas": fontes_internas, "oficiais": fontes_oficiais, "avisos": avisos}}), 200
     except Exception as e:
         app.logger.exception("Erro ao gerar pregação com IA")
         return jsonify({
