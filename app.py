@@ -277,6 +277,7 @@ def gerar_pregacao_ia():
         return jsonify({"erro": "Informe o tema da pregação."}), 400
 
     prompt = f"""
+INSTRUCAO PRINCIPAL: use primeiro os estudos e PDFs recuperados. Responda somente com um esquema contendo Identificacao; Passagens biblicas; Catecismo; Introducao; Desenvolvimento com 3 a 5 pontos; Citacoes; e Conclusao. Em cada ponto use os trechos dos estudos, referencias e citacoes disponiveis. Identifique a origem de toda citacao. Nao invente fontes, versiculos, paragrafos, autores ou paginas; informe quando algo nao estiver disponivel.
 Você é um assistente teológico católico especialista em homilética, catequese e oratória sagrada.
 Gere uma estrutura clara e profunda para uma Pregação / Catequese baseada nas seguintes diretrizes:
 
@@ -291,7 +292,7 @@ Fontes oficiais recuperadas:
 Avisos de recuperação:
 {chr(10).join(avisos) or 'Nenhum.'}
 
-Estruture a resposta no seguinte formato Markdown:
+Use os materiais acima de forma resumida, mantendo uma linha de raciocínio com início, meio e fim. Preserve as citações/referências informadas e nunca invente fonte, versículo, parágrafo ou página. Estruture a resposta no seguinte formato Markdown:
 1. 🎯 Ofertório / Objetivo Central (O que a assembleia deve guardar no coração)
 2. 📖 Leitura Bíblica & Fundamentação do Magistério (CIC / Padres da Igreja)
 3. 💡 Introdução / Gancho Homilético (Como prender a atenção)
@@ -305,7 +306,7 @@ Estruture a resposta no seguinte formato Markdown:
             messages=[{"role": "user", "content": prompt}],
             temperature=1,
             top_p=0.95,
-            max_tokens=8192,
+            max_tokens=5000,
             stream=False,
         )
         roteiro = completion.choices[0].message.content

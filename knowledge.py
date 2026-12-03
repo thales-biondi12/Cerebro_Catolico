@@ -20,6 +20,14 @@ def _score(theme, study, text=""):
             len(q & _tokens(" ".join([study.get("categoria", ""), study.get("resumo", "")]))) * 4 +
             len(q & _tokens(text)))
 
+def _compact_text(text, limit=1800):
+    """Preserva início, desenvolvimento e conclusão sem enviar o texto integral."""
+    text = re.sub(r"\s+", " ", text or "").strip()
+    if len(text) <= limit:
+        return text
+    third = max(350, limit // 3)
+    return text[:third] + " [...] " + text[len(text)//2-third//2:len(text)//2+third//2] + " [...] " + text[-third:]
+
 def _extract_pdf(path):
     if not PdfReader:
         return [], "pypdf não está instalado; o PDF não foi lido."
@@ -65,7 +73,8 @@ def retrieve_context(collection, theme, selected_ids=None, max_studies=8):
         sid = str(study["_id"])
         base = "\n".join(filter(None, [study.get("titulo"), study.get("resumo"), study.get("conteudo")]))
         if base:
-            context.append(f"[ESTUDO | {study.get('titulo')} | categoria: {study.get('categoria','')}]\n{base[:7000]}")
+            refs = "; ".join(study.get("referencias", []))
+            context.append(f"[ESTUDO | {study.get('titulo')} | categoria: {study.get('categoria','')} | citações: {refs or 'não informadas'}]\n{_compact_text(base)}")
             sources.append({"tipo": "estudo", "id": sid, "nome": study.get("titulo", ""), "score": score})
         for attachment in study.get("arquivos", []):
             pages, error = _attachment_pages(study, attachment, collection)
@@ -73,7 +82,7 @@ def retrieve_context(collection, theme, selected_ids=None, max_studies=8):
                 warnings.append(f"{study.get('titulo')}: {attachment.get('nome')}: {error}")
                 continue
             for page in sorted(pages, key=lambda p: _score(theme, study, p["texto"]), reverse=True)[:3]:
-                context.append(f"[PDF | {study.get('titulo')} | {attachment.get('nome')} | página {page['pagina']}]\n{page['texto'][:3500]}")
+                context.append(f"[PDF | {study.get('titulo')} | {attachment.get('nome')} | página {page['pagina']}]\n{_compact_text(page['texto'], 1200)}")
                 sources.append({"tipo": "pdf", "estudo": study.get("titulo", ""), "nome": attachment.get("nome", ""), "pagina": page["pagina"], "trecho": page["texto"][:500]})
     return "\n\n".join(context), sources, warnings
 
@@ -87,6 +96,6 @@ def official_sources(theme):
             text = re.sub(r"<[^>]+>", " ", html)
             sentences = re.split(r"(?<=[.!?])\s+", re.sub(r"\s+", " ", text).strip())
             matches = [s for s in sentences if _tokens(theme) & _tokens(s)]
-            result.append({"nome": name, "url": url, "trecho": " ".join(matches[:6])[:5000]})
+            result.append({"nome": name, "url": url, "trecho": _compact_text(" ".join(matches[:4]), 1600)})
         except Exception as exc: warnings.append(f"{name}: fonte não acessível ({exc})")
     return result, warnings
