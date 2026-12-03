@@ -87,7 +87,7 @@ def retrieve_context(collection, theme, selected_ids=None, max_studies=8):
     return "\n\n".join(context), sources, warnings
 
 def official_sources(theme):
-    urls = [("Catecismo da Igreja Católica", os.getenv("CATECISMO_URL", "https://www.vatican.va/archive/cathechism_po/index_new/p1s1c1_1.htm")), ("Sagrada Escritura — Vatican.va", os.getenv("BIBLIA_URL", "https://www.vatican.va/archive/bible/index_po.htm"))]
+    urls = [("Catecismo da Igreja Católica", os.getenv("CATECISMO_URL", "https://www.vatican.va/archive/cathechism_po/index_new/indice_po.html")), ("Sagrada Escritura — Vatican.va", os.getenv("BIBLIA_URL", "https://www.vatican.va/archive/bible/index_po.htm"))]
     result, warnings = [], []
     for name, url in urls:
         try:

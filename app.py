@@ -277,7 +277,7 @@ def gerar_pregacao_ia():
         return jsonify({"erro": "Informe o tema da pregação."}), 400
 
     prompt = f"""
-INSTRUCAO PRINCIPAL: use primeiro os estudos e PDFs recuperados. Responda somente com um esquema contendo Identificacao; Passagens biblicas; Catecismo; Introducao; Desenvolvimento com 3 a 5 pontos; Citacoes; e Conclusao. Em cada ponto use os trechos dos estudos, referencias e citacoes disponiveis. Identifique a origem de toda citacao. Nao invente fontes, versiculos, paragrafos, autores ou paginas; informe quando algo nao estiver disponivel.
+INSTRUCAO PRINCIPAL: use primeiro os estudos e PDFs recuperados. Responda somente com um esquema contendo Identificacao; Passagens biblicas; Catecismo; Introducao; Desenvolvimento com 3 a 5 pontos; Citacoes; e Conclusao. Em cada ponto, argumente com clareza: explique a ideia, mostre como desenvolve-la oralmente, relacione-a aos estudos, indique uma transicao para o proximo ponto e explique como aplica-la na vida. Nas citacoes, explique o que o autor ensina, por que isso sustenta o ponto e como o pregador pode apresenta-la, sempre identificando a origem. Nao invente fontes, versiculos, paragrafos, autores ou paginas; informe quando algo nao estiver disponivel.
 Você é um assistente teológico católico especialista em homilética, catequese e oratória sagrada.
 Gere uma estrutura clara e profunda para uma Pregação / Catequese baseada nas seguintes diretrizes:
 
